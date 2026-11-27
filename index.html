@@ -81,6 +81,12 @@ input,select{font-family:inherit;font-size:16px;height:48px;width:100%;padding:0
 .oran-kutu{width:64px;height:64px;flex-shrink:0;border-radius:14px;background:var(--yesil);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--baslik);font-weight:700;font-size:22px}
 .oran-yazi{font-family:var(--baslik);font-weight:700;font-size:24px;color:var(--turuncu)}
 .kod{font-family:var(--baslik);font-weight:700;font-size:44px;letter-spacing:.14em;text-align:center}
+.qr-kutu{background:#FFFFFF;padding:12px;border-radius:14px;line-height:0}
+.qr-kutu svg{display:block;width:196px;height:196px}
+.qr-perde{position:fixed;inset:0;z-index:2500;background:#000;display:flex;flex-direction:column;color:#fff}
+.qr-perde video{flex:1;width:100%;min-height:0;object-fit:cover}
+.qr-cerceve{position:absolute;left:50%;top:45%;width:230px;height:230px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
+.qr-alt{padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;background:#000}
 .sayac{display:flex;align-items:center;gap:14px}
 .sayac button{width:44px;height:44px;border-radius:22px;border:1.5px solid #B9C4C1;background:#fff;color:var(--murekkep);font-size:22px;line-height:1}
 .sayac span{font-family:var(--baslik);font-weight:700;font-size:24px;min-width:22px;text-align:center}
@@ -106,7 +112,7 @@ ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction
 const SUPA_URL = 'https://oeapprlxcipkjbfoilcm.supabase.co';
 const SUPA_KEY = 'sb_publishable_ol7ux6gb9ajfh7ux-_G_Tg_p_LfsAC9';
 const KOD_UCRETI = 10;
-const SURUM = '2026-11-18-2'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
+const SURUM = '2026-11-27-1'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
 const YARICAP = Infinity; // Şimdilik mesafe sınırı yok. Geri açmak için metre yaz (örn. 1500) ve veritabanındaki private.menzil_m() ile aynı yap.
 const SINIR_VAR = isFinite(YARICAP);
 const KAPSAMLAR = ['Yemek', 'İçecek', 'Tatlı', 'Yemek + içecek', 'Tüm menü'];
@@ -150,6 +156,103 @@ function oranSecici(id, etiket, secili, liste) {
     (liste || ORANLAR).map((v) => '<option value="' + v + '"' + (v === Number(secili) ? ' selected' : '') + '>%' + v + ' indirim</option>').join('') +
     '</select></div>';
 }
+/* ---------- QR ---------- */
+const QR_URET = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+const QR_OKU = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+const QR_ON_EK = 'BENDENSIN:';
+const yuklenenler = {};
+function scriptYukle(src) {
+  if (!yuklenenler[src]) {
+    yuklenenler[src] = new Promise((ok, no) => {
+      const sc = document.createElement('script');
+      sc.src = src; sc.async = true;
+      sc.onload = ok;
+      sc.onerror = () => { delete yuklenenler[src]; no(new Error('Bağlantı kurulamadı. İnternetini kontrol et.')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return yuklenenler[src];
+}
+// Kodu SVG QR olarak çizer (siyah kareler, beyaz zemin: her temada okunur).
+function qrSvg(metin) {
+  const qr = window.qrcode(0, 'M');
+  qr.addData(metin); qr.make();
+  const n = qr.getModuleCount(), m = 2, t = n + m * 2;
+  let yol = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) yol += 'M' + (x + m) + ' ' + (y + m) + 'h1v1h-1z';
+  return '<svg viewBox="0 0 ' + t + ' ' + t + '" shape-rendering="crispEdges" role="img" aria-label="İndirim kodunun QR görüntüsü"><rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + yol + '" fill="#12211E"/></svg>';
+}
+// Okunan QR'dan kodu çıkarır: "BENDENSIN:K7M42Q" ya da yalnızca "K7M42Q".
+function qrKod(metin) {
+  const t = String(metin || '').trim().toUpperCase();
+  const govde = t.startsWith(QR_ON_EK) ? t.slice(QR_ON_EK.length) : t;
+  const temiz = govde.replace(/[^A-Z0-9]/g, '');
+  return /^[A-Z0-9]{6}$/.test(temiz) ? temiz : null;
+}
+let qrOkuyucu = null;
+function qrKapat() {
+  if (!qrOkuyucu) return;
+  qrOkuyucu.bitti = true;
+  if (qrOkuyucu.akis) qrOkuyucu.akis.getTracks().forEach((t) => t.stop());
+  if (qrOkuyucu.perde) qrOkuyucu.perde.remove();
+  qrOkuyucu = null;
+}
+async function qrAc() {
+  qrKapat();
+  const perde = document.createElement('div');
+  perde.className = 'qr-perde';
+  perde.setAttribute('role', 'dialog'); perde.setAttribute('aria-label', 'QR okut');
+  perde.innerHTML = '<video playsinline muted autoplay></video><div class="qr-cerceve"></div>' +
+    '<div class="qr-alt"><p id="qr-durum" style="text-align:center;font-weight:600">Kamera açılıyor…</p>' +
+    '<button type="button" class="btn tam" style="background:#fff;color:#12211E" data-a="qr-kapat">Kapat, kodu elle yaz</button></div>';
+  document.body.appendChild(perde);
+  const o = qrOkuyucu = { perde, bitti: false };
+  const durum = (m) => { const d = perde.querySelector('#qr-durum'); if (d) d.textContent = m; };
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error(), { name: 'Desteklenmiyor' });
+    const [akis] = await Promise.all([
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }),
+      scriptYukle(QR_OKU)
+    ]);
+    if (o.bitti) { akis.getTracks().forEach((t) => t.stop()); return; }
+    o.akis = akis;
+    const video = perde.querySelector('video');
+    video.srcObject = akis;
+    await video.play().catch(() => {});
+    durum('Müşterinin ekranındaki QR kodu çerçeveye getir.');
+    const tuval = document.createElement('canvas'), cz = tuval.getContext('2d', { willReadFrequently: true });
+    const tara = () => {
+      if (o.bitti) return;
+      if (video.readyState >= 2 && video.videoWidth) {
+        const olcek = Math.min(1, 640 / video.videoWidth);
+        tuval.width = Math.round(video.videoWidth * olcek); tuval.height = Math.round(video.videoHeight * olcek);
+        cz.drawImage(video, 0, 0, tuval.width, tuval.height);
+        const veri = cz.getImageData(0, 0, tuval.width, tuval.height);
+        const sonuc = window.jsQR(veri.data, tuval.width, tuval.height, { inversionAttempts: 'dontInvert' });
+        if (sonuc) {
+          const kod = qrKod(sonuc.data);
+          if (kod) {
+            qrKapat();
+            const g = $('#kod-giris');
+            if (g) { g.value = kod; calistir(kodOnayla, null); }
+            return;
+          }
+          durum('Bu QR bir BENDENSİN kodu değil.');
+        }
+      }
+      requestAnimationFrame(tara);
+    };
+    requestAnimationFrame(tara);
+  } catch (e) {
+    if (o.bitti) return;
+    durum(e.name === 'NotAllowedError'
+      ? 'Kamera izni verilmedi. Telefon ayarlarından bu uygulamaya kamera izni ver ya da kodu elle yaz.'
+      : e.message && e.name !== 'Desteklenmiyor' && !/^NotFound|^NotReadable|^Overconstrained/.test(e.name)
+        ? e.message
+        : 'Kamera açılamadı. Kodu elle yaz.');
+  }
+}
+
 function uzaklikYaz(m) { return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(m / 10) * 10 + ' m'; }
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 function gunYaz(ts) { const d = new Date(ts); return d.getDate() + ' ' + AYLAR[d.getMonth()]; }
@@ -245,7 +348,7 @@ function tekrarla(fn, ms) {
   tur();
   dongu = setInterval(tur, ms);
 }
-function dur() { donguNo++; if (dongu) { clearInterval(dongu); dongu = null; } }
+function dur() { donguNo++; if (dongu) { clearInterval(dongu); dongu = null; } qrKapat(); }
 
 /* ---------- çizim ---------- */
 function git(view) { S.view = view; ciz(); }
@@ -543,9 +646,10 @@ function kodCiz() {
   if (k.durum === 'aktif') {
     govde = '<div class="kart sutun" style="align-items:center;gap:14px;padding:24px 16px">' +
         '<span class="oran-yazi" style="font-size:34px">%' + Number(k.oran) + ' indirim</span>' +
+        '<div id="kod-qr" class="qr-kutu" aria-hidden="false"></div>' +
         '<div class="kod" aria-label="İndirim kodun">' + esc(k.kod) + '</div>' +
         '<p class="soluk" style="text-align:center">' + esc(k.kapsam) + ' için geçerli, alkol hariç.' + (k.alt_sinir > 0 ? ' En az ' + esc(tl(k.alt_sinir)) + ' hesapta geçerli.' : '') + '</p>' +
-        '<p style="font-weight:600;text-align:center">Kasada bu kodu söyle. ' + kalanDk(k.bitis) + ' dakika içinde geçerli.</p></div>' +
+        '<p style="font-weight:600;text-align:center">Kasada QR kodu okut ya da kodu söyle. ' + kalanDk(k.bitis) + ' dakika içinde geçerli.</p></div>' +
       yol +
       '<p class="soluk kucuk">Kodu kullanmazsan hesabına 1 uyarı yazılır. 2 uyarıda 24 saat talep açamazsın.</p>' +
       (k.musteri_onay ? '<p class="yesil-yazi" style="font-size:14px">Bildirimin alındı, inceleyeceğiz.</p>'
@@ -566,6 +670,11 @@ function kodCiz() {
       '<button type="button" class="btn ana buyuk tam" style="margin-top:auto" data-a="yeni-talep">Yeni talep oluştur</button>';
   }
   el.innerHTML = ust + govde;
+  const kutu = $('#kod-qr');
+  if (kutu && k.kod) {
+    scriptYukle(QR_URET).then(() => { if ($('#kod-qr') === kutu) kutu.innerHTML = qrSvg(QR_ON_EK + k.kod); })
+      .catch(() => { kutu.remove(); }); // QR yüklenemezse yazılı kod yeterli
+  }
 }
 
 /* ---------- müşteri: hesap ---------- */
@@ -738,6 +847,7 @@ SEKME.talepler = function () {
     '<form id="kod-form" class="kart sutun" novalidate><label for="kod-giris">Müşterinin kodunu onayla</label>' +
       '<div class="satir"><input id="kod-giris" class="buyu" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="Örnek: K7M42Q" style="font-family:var(--baslik);font-weight:700;letter-spacing:.1em;text-transform:uppercase">' +
       '<button type="submit" class="btn yesil dar">Onayla</button></div>' +
+      '<button type="button" class="btn tam" data-a="qr-ac">Kamerayla QR okut</button>' +
       '<p id="kod-sonuc" class="kucuk" role="status">' + (S.kodSonuc ? esc(S.kodSonuc) : '') + '</p></form>' +
     '<div class="sutun" style="gap:4px"><h3>' + (SINIR_VAR ? 'Yakındaki talepler' : 'Açık talepler') + '</h3><p class="soluk kucuk">' + (SINIR_VAR ? '1,5 km çevrendeki açık talepler. ' : '') + 'Liste kendiliğinden yenilenir.</p><p id="yanit-hakki" class="kucuk" style="font-weight:600"></p></div>' +
     '<div id="talep-liste" class="sutun"><p class="soluk">Yükleniyor…</p></div>' +
@@ -1025,6 +1135,8 @@ const ISLEM = {
     toast('Koddan vazgeçtin.');
     git('talep');
   },
+  'qr-ac': () => { qrAc(); },
+  'qr-kapat': () => { qrKapat(); const g = $('#kod-giris'); if (g) g.focus(); },
   'kod-odak': () => { const g = $('#kod-giris'); if (g) { g.scrollIntoView({ block: 'center' }); g.focus(); } },
   'talep-iptal': async () => { if (S.talep) await q(db.rpc('talep_iptal', { p_talep: S.talep.id })); S.talep = null; S.teklifler = []; git('talep'); },
   'menu-ac': (el) => { S.menuTeklif = S.teklifler.find((x) => x.id === el.dataset.v); if (S.menuTeklif) git('menu'); },

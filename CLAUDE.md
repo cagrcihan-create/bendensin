@@ -18,6 +18,7 @@ Kafe sahibi teknik bilgisi az olan biri; açıklamalar Türkçe, sade ve adım a
 - Uygulama tek dosya: `index.html` (HTML + CSS + JS). Derleme adımı yok.
 - `manifest.webmanifest` ve simgeler: telefonda "Ana Ekrana Ekle" için.
 - Kütüphaneler sabit sürümlü: supabase-js 2.45.4 (jsDelivr), Leaflet 1.9.4 (cdnjs). Harita: OpenStreetMap.
+- QR: qrcode-generator 1.4.4 (QR çizme) ve jsQR 1.4.0 (kamerayla okuma), jsDelivr'dan yalnızca gerektiğinde yüklenir.
 - `index.html` içindeki Supabase adresi ve yayınlanabilir anahtar herkese açık olacak şekilde tasarlandı;
   güvenlik veritabanındaki satır kuralları (RLS) ve işlemlerle sağlanıyor.
 
@@ -61,7 +62,8 @@ Yardımcılar `private` şemasında (API'ye açık değil): `menzil_m`, `mesafe_
 - Kullanılmayan kod uyarı yazar; 7 gün içinde 2 uyarıda 24 saat talep açılamaz.
   Müşteri günde en fazla 10 talep açar. Yönetici hesapları bu iki sınırdan muaf (deneme için).
 - İşletme en düşük hesap tutarı belirleyebilir (müşteri teklifte görür).
-- Kod hem yazılarak girilir; QR ileride eklenecek, kod yöntemi yedek olarak kalacak.
+- Müşteri kod ekranında QR ve yazılı kod birlikte görünür. QR içeriği `BENDENSIN:` + kod.
+  İşletme "Kamerayla QR okut" ile okutur; kamera açılmazsa kodu elle yazar (elle giriş her zaman kalır).
 
 ## Yayından önce yapılacaklar
 
