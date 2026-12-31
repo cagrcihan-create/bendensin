@@ -111,6 +111,21 @@ ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction
 .profil-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--cizgi);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--murekkep)}
 .konum-hap{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:#fff;box-shadow:var(--golge);font-size:14px;font-weight:600;max-width:100%}
 .konum-hap svg{flex-shrink:0}
+.reklam-alan{display:flex;flex-direction:column;gap:10px;padding:4px 20px 0}
+.reklam-kaydir{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;border-radius:24px}
+.reklam-kaydir::-webkit-scrollbar{display:none}
+.reklam{flex:0 0 100%;scroll-snap-align:start;position:relative;min-height:188px;border-radius:24px;overflow:hidden;background:#111 center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:18px 20px;text-align:left}
+.reklam::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.05) 100%)}
+.reklam>*{position:relative}
+.reklam .kafe-adi{font-family:var(--baslik);font-weight:700;font-size:21px;line-height:1.1;max-width:72%}
+.reklam .buyuk-oran{font-family:var(--baslik);font-weight:800;font-size:38px;line-height:1;color:var(--limon)}
+.reklam .alt{font-size:13px;color:#E8E8E2;max-width:70%}
+.reklam .firsat{align-self:flex-start;margin-top:8px;min-height:40px;padding:0 16px;border-radius:999px;border:none;background:var(--limon);color:#111;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.noktalar{display:flex;justify-content:center;gap:6px}
+.noktalar span{width:8px;height:8px;border-radius:50%;background:#D9DBD3}
+.noktalar span[aria-current="true"]{background:var(--limon-koyu);width:18px;border-radius:4px}
+.reklam-kapak{height:210px;border-radius:24px;background:#111 center/cover no-repeat}
+.kucuk-gorsel{width:64px;height:64px;flex-shrink:0;border-radius:16px;background:var(--acik) center/cover no-repeat}
 .yukleniyor{flex:1;display:flex;align-items:center;justify-content:center;color:var(--soluk)}
 .leaflet-container{font-family:var(--govde)}
 </style>
@@ -126,7 +141,7 @@ ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction
 const SUPA_URL = 'https://oeapprlxcipkjbfoilcm.supabase.co';
 const SUPA_KEY = 'sb_publishable_ol7ux6gb9ajfh7ux-_G_Tg_p_LfsAC9';
 const KOD_UCRETI = 10;
-const SURUM = '2026-12-31-2'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
+const SURUM = '2026-12-31-3'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
 const YARICAP = Infinity; // Şimdilik mesafe sınırı yok. Geri açmak için metre yaz (örn. 1500) ve veritabanındaki private.menzil_m() ile aynı yap.
 const SINIR_VAR = isFinite(YARICAP);
 const KAPSAMLAR = ['Yemek', 'İçecek', 'Tatlı', 'Yemek + içecek', 'Tüm menü'];
@@ -167,6 +182,9 @@ const IKON = {
   konum: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="#D2F23C"/></svg>',
   profil: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
 };
+const REKLAM_YARICAP = 25000; // müşterinin bölgesi: reklamlar bu mesafedeki kafelerden gelir (metre)
+const gorselAdres = (yol) => yol ? SUPA_URL + '/storage/v1/object/public/kampanya/' + yol.split('/').map(encodeURIComponent).join('/') : '';
+const cssAdres = (u) => "url('" + String(u).replace(/'/g, '%27') + "')";
 const ORANLAR = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 function oranSecici(id, etiket, secili, liste) {
   return '<div class="alan"><label for="' + id + '" style="font-size:15px;font-weight:600">' + etiket + '</label>' +
@@ -373,7 +391,7 @@ function dur() { donguNo++; if (dongu) { clearInterval(dongu); dongu = null; } q
 /* ---------- çizim ---------- */
 function git(view) { S.view = view; ciz(); }
 function ciz() {
-  dur(); haritaSil();
+  dur(); haritaSil(); reklamDurdur();
   const v = EKRAN[S.view] || EKRAN.giris;
   app.innerHTML = v.html();
   window.scrollTo(0, 0);
@@ -488,7 +506,8 @@ EKRAN.talep = {
     return '<div class="ust-cubuk"><div class="logo" role="img" aria-label="dibs">dibs</div>' +
         '<div class="satir" style="gap:8px;min-width:0"><span class="konum-hap" style="min-width:0">' + IKON.konum + '<span id="konum-yer" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(S.konumAdi || 'Konumun') + '</span></span>' +
         '<button type="button" class="profil-btn" data-a="git" data-v="hesap" aria-label="Hesabım">' + IKON.profil + '</button></div></div>' +
-      '<div style="position:relative"><div id="harita" class="harita"></div></div>' +
+      '<section id="reklam-alan" class="reklam-alan" aria-label="Bölgendeki fırsatlar" hidden></section>' +
+      '<div style="position:relative;margin-top:14px"><div id="harita" class="harita"></div></div>' +
       '<div class="ic">' +
       (S.kod && S.kod.durum === 'aktif' && new Date(S.kod.bitis).getTime() > Date.now()
         ? '<div class="kart sutun"><div class="sutun" style="gap:2px"><span style="font-weight:600">Kullanılmayı bekleyen kodun var</span>' +
@@ -520,6 +539,90 @@ EKRAN.talep = {
         .catch((e) => { const y = $('#konum-yazi'); if (y && S.view === 'talep') y.textContent = e.message + ' Haritaya dokunarak yerini işaretleyebilirsin.'; });
     }
     q(db.from('kafeler').select('id,ad,lat,lng').eq('onayli', true)).then((l) => { S.kafeler = l; if (S.view === 'talep') talepHaritaCiz(); }).catch(() => {});
+    q(db.from('kampanyalar').select('id,baslik,aciklama,oran,kapsam,gorsel,created_at,kafe:kafeler(id,ad,adres,lat,lng)').eq('aktif', true).order('created_at', { ascending: false }).limit(50))
+      .then((l) => { S.reklamlar = l.filter((r) => r.kafe); reklamCiz(); }).catch(() => {});
+  }
+};
+
+/* ---------- müşteri: bölgedeki reklamlar (kaydırmalı) ---------- */
+let reklamSayac = null;
+function reklamDurdur() { if (reklamSayac) { clearInterval(reklamSayac); reklamSayac = null; } }
+function bolgeReklamlari() {
+  const l = (S.reklamlar || []).map((r) => Object.assign({}, r, { m: S.konum ? mesafe(S.konum.lat, S.konum.lng, r.kafe.lat, r.kafe.lng) : null }));
+  const bolge = S.konum ? l.filter((r) => r.m <= REKLAM_YARICAP).sort((a, b) => a.m - b.m) : l;
+  return bolge.slice(0, 8);
+}
+function reklamCiz() {
+  const alan = $('#reklam-alan');
+  if (!alan || S.view !== 'talep') return;
+  const l = bolgeReklamlari();
+  const imza = l.map((r) => r.id).join(',');
+  if (alan.dataset.imza === imza) return;
+  alan.dataset.imza = imza;
+  reklamDurdur();
+  if (!l.length) { alan.hidden = true; alan.innerHTML = ''; return; }
+  S.reklamListe = l;
+  alan.hidden = false;
+  alan.innerHTML = '<div class="reklam-kaydir" id="reklam-kaydir">' + l.map((r, i) =>
+      '<article class="reklam" style="background-image:' + (r.gorsel ? esc(cssAdres(gorselAdres(r.gorsel))) : 'none') + '" aria-label="' + esc(r.kafe.ad + ', yüzde ' + r.oran + ' indirim') + '">' +
+        '<span class="kafe-adi">' + esc(r.kafe.ad) + '</span>' +
+        '<span class="buyuk-oran">%' + Number(r.oran) + ' İndirim</span>' +
+        '<span class="alt">' + esc(r.baslik + (r.m != null ? ' · ' + uzaklikYaz(r.m) : '')) + '</span>' +
+        '<button type="button" class="firsat" data-a="reklam-ac" data-v="' + i + '">Fırsatı Gör <span aria-hidden="true">→</span></button>' +
+      '</article>').join('') + '</div>' +
+    (l.length > 1 ? '<div class="noktalar" aria-hidden="true">' + l.map((_, i) => '<span' + (i ? '' : ' aria-current="true"') + '></span>').join('') + '</div>' : '');
+  const kay = $('#reklam-kaydir');
+  const noktaGuncelle = () => {
+    const i = Math.round(kay.scrollLeft / (kay.clientWidth + 12));
+    alan.querySelectorAll('.noktalar span').forEach((n, j) => n.setAttribute('aria-current', String(i === j)));
+    return i;
+  };
+  kay.addEventListener('scroll', () => { window.requestAnimationFrame(noktaGuncelle); }, { passive: true });
+  const azHareket = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (l.length > 1 && !azHareket) {
+    let dokunuldu = 0;
+    kay.addEventListener('touchstart', () => { dokunuldu = Date.now(); }, { passive: true });
+    reklamSayac = setInterval(() => {
+      if (!document.body.contains(kay)) return reklamDurdur();
+      if (document.hidden || Date.now() - dokunuldu < 8000) return;
+      const i = (noktaGuncelle() + 1) % l.length;
+      kay.scrollTo({ left: i * (kay.clientWidth + 12), behavior: 'smooth' });
+    }, 5000);
+  }
+}
+
+/* ---------- müşteri: reklam (fırsat) sayfası ---------- */
+EKRAN.reklam = {
+  html() {
+    const r = S.reklam, k = r.kafe;
+    return '<div class="ic ust-bosluk">' +
+      '<button type="button" class="btn dar" style="align-self:flex-start" data-a="git" data-v="talep">‹ Geri</button>' +
+      (r.gorsel ? '<div class="reklam-kapak" role="img" aria-label="' + esc(k.ad) + '" style="background-image:' + esc(cssAdres(gorselAdres(r.gorsel))) + '"></div>' : '') +
+      '<div class="sutun" style="gap:6px"><h1>' + esc(k.ad) + '</h1>' +
+        '<span class="oran-yazi" style="font-size:30px;align-self:flex-start">%' + Number(r.oran) + ' indirim</span>' +
+        '<p style="font-weight:600">' + esc(r.baslik) + '</p>' +
+        (r.aciklama ? '<p class="soluk">' + esc(r.aciklama) + '</p>' : '') +
+        '<p class="soluk">' + esc(r.kapsam + ' için geçerli, alkol hariç.') + '</p>' +
+        (k.adres ? '<p class="soluk">' + esc(k.adres + (r.m != null ? ' · ' + uzaklikYaz(r.m) : '')) + '</p>' : '') + '</div>' +
+      '<a class="btn tam" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(k.lat + ',' + k.lng) + '">Yol tarifi al</a>' +
+      '<h3>Menü</h3><div id="reklam-menu" class="kart" style="padding:4px 16px"><p class="soluk" style="padding:12px 0">Menü yükleniyor…</p></div>' +
+      '<div class="sutun" style="margin-top:auto"><button type="button" class="btn ana buyuk tam" data-a="reklam-talep">Bu fırsatla teklif iste</button>' +
+      '<p class="soluk kucuk" style="text-align:center">Talep formu bu orana göre doldurulur; çevrendeki kafeler teklif gönderir.</p></div></div>';
+  },
+  kur() {
+    const r = S.reklam;
+    q(db.from('menu_urunleri').select('id,ad,kategori,fiyat,indirime_dahil').eq('kafe_id', r.kafe.id).order('kategori').order('ad')).then((l) => {
+      const el = $('#reklam-menu'); if (!el || S.view !== 'reklam') return;
+      if (!l.length) { el.innerHTML = '<p class="soluk" style="padding:12px 0">Bu kafe henüz menüsünü eklemedi.</p>'; return; }
+      const kat = KAPSAM_KATEGORI[r.kapsam] || [];
+      el.innerHTML = l.map((u) => {
+        const ind = u.indirime_dahil && kat.indexOf(u.kategori) !== -1;
+        const yeni = Math.round(Number(u.fiyat) * (100 - r.oran)) / 100;
+        return '<div class="menu-satir"><div class="sutun" style="gap:2px;min-width:0"><span style="font-weight:600;font-size:15px">' + esc(u.ad) + '</span><span class="soluk kucuk">' + esc(u.kategori) + '</span></div>' +
+          (ind ? '<div class="satir" style="gap:8px;align-items:baseline"><s class="soluk kucuk">' + esc(tl(u.fiyat)) + '</s><span class="fiyat indirimli">' + esc(tl(yeni)) + '</span></div>'
+               : '<span class="fiyat">' + esc(tl(u.fiyat)) + '</span>') + '</div>';
+      }).join('');
+    }).catch((e) => toast(e.message, true));
   }
 };
 // Konumun semt / ilçe adını bir kez bulur ve üstteki hapta gösterir.
@@ -545,6 +648,7 @@ function talepHaritaCiz() {
   katman.clearLayers();
   (S.kafeler || []).forEach((k) => L.marker([k.lat, k.lng], { icon: kafeIkon(), title: k.ad, keyboard: false }).addTo(katman));
   const y = $('#konum-yazi');
+  reklamCiz();
   if (S.konum) {
     konumAdiBul();
     if (SINIR_VAR) L.circle([S.konum.lat, S.konum.lng], { radius: YARICAP, color: '#111111', weight: 1.5, dashArray: '5 5', fillColor: '#D2F23C', fillOpacity: 0.18, interactive: false }).addTo(katman);
@@ -853,11 +957,11 @@ function planKarti() {
 }
 EKRAN.panel = {
   html() {
-    const sekmeler = [['talepler', 'Talepler'], ['otomatik', 'Otomatik'], ['menu', 'Menü'], ['hesap', 'Hesap']];
+    const sekmeler = [['talepler', 'Talepler'], ['otomatik', 'Otomatik'], ['menu', 'Menü'], ['reklam', 'Reklam'], ['hesap', 'Hesap']];
     return '<div class="ic ust-bosluk">' +
       '<div class="satir arasi"><div class="sutun" style="gap:4px;min-width:0"><span class="satir" style="gap:8px"><span class="logo" style="font-size:28px">dibs</span><span class="ust-yazi">İşletme</span></span><h2>' + esc(S.kafe.ad) + '</h2></div>' +
         '<span class="rozet">' + esc(PLAN_AD[S.kafe.plan] || 'Ücretsiz') + ' üye</span></div>' +
-      '<div class="sekmeler" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
+      '<div class="sekmeler" style="grid-template-columns:repeat(5,minmax(0,1fr))">' +
         sekmeler.map((s) => '<button type="button" data-a="sekme" data-v="' + s[0] + '" aria-pressed="' + (S.sekme === s[0]) + '">' + s[1] + '</button>').join('') + '</div>' +
       '<div id="sekme-icerik" class="sutun" style="gap:14px;flex:1"></div></div>';
   },
@@ -1040,6 +1144,78 @@ async function kuralEkle() {
   await SEKME.otomatik();
 }
 
+SEKME.reklam = async function () {
+  const el = $('#sekme-icerik');
+  el.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  const l = await q(db.from('kampanyalar').select('*').eq('kafe_id', S.kafe.id).order('created_at', { ascending: false }));
+  if (S.view !== 'panel' || S.sekme !== 'reklam') return;
+  const acik = l.filter((r) => r.aktif).length;
+  el.innerHTML =
+    '<p class="soluk">Reklamın, bölgendeki müşterilerin ana ekranında kayan afişte görünür. Fotoğraflı reklamlar daha çok dikkat çeker. En fazla 5 açık reklamın olabilir.</p>' +
+    (l.length ? l.map((r) =>
+      '<div class="kart satir" style="padding:12px 14px;align-items:flex-start">' +
+        '<div class="kucuk-gorsel" style="background-image:' + (r.gorsel ? esc(cssAdres(gorselAdres(r.gorsel))) : 'none') + '" aria-hidden="true"></div>' +
+        '<div class="sutun buyu" style="gap:2px"><span style="font-weight:700;font-size:15px">%' + Number(r.oran) + ' · ' + esc(r.baslik) + '</span>' +
+          '<span class="soluk kucuk">' + esc(r.kapsam) + '</span>' +
+          '<button type="button" class="yazi-btn kucuk" style="align-self:flex-start;padding:0;min-height:32px" data-a="reklam-sil" data-v="' + esc(r.id) + '">Sil</button></div>' +
+        '<button type="button" class="chip" data-a="reklam-durum" data-v="' + esc(r.id) + '" data-durum="' + (r.aktif ? '1' : '0') + '" aria-pressed="' + r.aktif + '">' + (r.aktif ? 'Yayında' : 'Kapalı') + '</button></div>').join('')
+      : '<div class="kart kesik"><p class="soluk">Henüz reklamın yok. Aşağıdan ilk reklamını oluştur.</p></div>') +
+    (acik >= 5 ? '<div class="kart kesik"><p class="soluk">5 açık reklamın var. Yenisini eklemek için birini kapat.</p></div>' :
+    '<form id="reklam-form" class="kart sutun" novalidate><h3>Yeni reklam</h3>' +
+      '<div class="alan"><label for="r-gorsel">Fotoğraf</label><input id="r-gorsel" type="file" accept="image/*" style="height:auto;padding:12px"><span class="soluk kucuk">Yatay, aydınlık bir fotoğraf seç: mekanın ya da en sevilen ürünün.</span></div>' +
+      '<div id="r-onizleme"></div>' +
+      '<div class="alan"><label for="r-baslik">Başlık</label><input id="r-baslik" type="text" maxlength="40" placeholder="Örnek: Hafta içi öğleden sonra"></div>' +
+      '<div class="alan"><label for="r-aciklama">Açıklama (isteğe bağlı)</label><input id="r-aciklama" type="text" maxlength="120" placeholder="Örnek: Göl manzaralı terasta"></div>' +
+      '<div class="satir"><div class="alan buyu"><label for="r-oran">İndirim</label><select id="r-oran">' + ORANLAR.map((v) => '<option value="' + v + '"' + (v === 20 ? ' selected' : '') + '>%' + v + '</option>').join('') + '</select></div>' +
+        '<div class="alan buyu"><label for="r-kapsam">Kapsam</label><select id="r-kapsam">' + KAPSAMLAR.map((k) => '<option' + (k === 'Tüm menü' ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select></div></div>' +
+      '<p class="soluk kucuk">Reklamdaki oranı gerçekten verebileceğin bir oran seç: müşteri bu orana talep açar. Otomatik kabul sınırını da buna göre ayarla.</p>' +
+      '<button type="submit" class="btn ana tam">Reklamı yayınla</button></form>');
+  const f = $('#reklam-form');
+  if (f) {
+    f.addEventListener('submit', (e) => { e.preventDefault(); calistir(reklamEkle, e.submitter); });
+    $('#r-gorsel').addEventListener('change', () => {
+      const d = $('#r-gorsel').files[0], o = $('#r-onizleme');
+      if (!o) return;
+      o.innerHTML = d ? '<div class="reklam-kapak" style="height:150px;background-image:' + esc(cssAdres(URL.createObjectURL(d))) + '"></div>' : '';
+    });
+  }
+};
+// Fotoğrafı telefonda küçültür (en fazla 1400 px genişlik, JPEG) ki yükleme hızlı olsun.
+function gorselKucult(dosya) {
+  return new Promise((ok, no) => {
+    const img = new Image(), u = URL.createObjectURL(dosya);
+    img.onload = () => {
+      const olcek = Math.min(1, 1400 / img.naturalWidth);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * olcek); c.height = Math.round(img.naturalHeight * olcek);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob((b) => b ? ok(b) : no(new Error('Fotoğraf hazırlanamadı. Başka bir fotoğraf dene.')), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); no(new Error('Bu fotoğraf açılamadı. JPEG ya da PNG bir fotoğraf seç.')); };
+    img.src = u;
+  });
+}
+async function reklamEkle() {
+  const baslik = $('#r-baslik').value.trim();
+  if (baslik.length < 2) throw new Error('Reklam için kısa bir başlık yaz.');
+  const dosya = $('#r-gorsel').files[0];
+  let gorsel = null;
+  if (dosya) {
+    const blob = await gorselKucult(dosya);
+    const yol = S.kafe.id + '/' + Date.now() + '.jpg';
+    const { error } = await db.storage.from('kampanya').upload(yol, blob, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw new Error('Fotoğraf yüklenemedi: ' + cevir(error.message));
+    gorsel = yol;
+  }
+  await q(db.from('kampanyalar').insert({
+    kafe_id: S.kafe.id, baslik, aciklama: $('#r-aciklama').value.trim(),
+    oran: Number($('#r-oran').value), kapsam: $('#r-kapsam').value, gorsel
+  }));
+  toast('Reklamın yayında.');
+  await SEKME.reklam();
+}
+
 SEKME.menu = async function () {
   const el = $('#sekme-icerik');
   el.innerHTML = '<p class="soluk">Yükleniyor…</p>';
@@ -1207,6 +1383,21 @@ const ISLEM = {
   },
   'kural-ac': async (el) => { await q(db.from('otomatik_kurallar').update({ aktif: el.dataset.durum !== '1' }).eq('id', el.dataset.v)); await SEKME.otomatik(); },
   'kural-sil': async (el) => { await q(db.from('otomatik_kurallar').delete().eq('id', el.dataset.v)); await SEKME.otomatik(); },
+  'reklam-durum': async (el) => { await q(db.from('kampanyalar').update({ aktif: el.dataset.durum !== '1' }).eq('id', el.dataset.v)); await SEKME.reklam(); },
+  'reklam-sil': async (el) => {
+    const r = await q(db.from('kampanyalar').delete().eq('id', el.dataset.v).select('gorsel'));
+    const yol = r && r[0] && r[0].gorsel;
+    if (yol) db.storage.from('kampanya').remove([yol]).catch(() => {});
+    await SEKME.reklam();
+  },
+  'reklam-ac': (el) => { S.reklam = (S.reklamListe || [])[Number(el.dataset.v)]; if (S.reklam) git('reklam'); },
+  'reklam-talep': () => {
+    const r = S.reklam;
+    S.f.oran = Math.max(10, Math.min(60, Number(r.oran)));
+    S.f.kapsam = r.kapsam;
+    git('talep');
+    toast('Form %' + S.f.oran + ' ve ' + r.kapsam + ' için dolduruldu. Teklif iste\'ye bas.');
+  },
   'urun-dahil': async (el) => { await q(db.from('menu_urunleri').update({ indirime_dahil: el.dataset.durum !== '1' }).eq('id', el.dataset.v)); await SEKME.menu(); },
   'urun-sil': async (el) => { await q(db.from('menu_urunleri').delete().eq('id', el.dataset.v)); await SEKME.menu(); },
   'kafe-onay': async (el) => { await q(db.rpc('yonetici_kafe_onay', { p_kafe: el.dataset.v, p_onay: el.dataset.durum !== '1' })); await yoneticiYukle(); }

@@ -38,7 +38,10 @@ Kafe sahibi teknik bilgisi az olan biri; açıklamalar Türkçe, sade ve adım a
 ## Veritabanı
 
 Tablolar (`public`): `profiles`, `kafeler`, `kafe_gizli` (vergi no), `menu_urunleri`,
-`otomatik_kurallar`, `talepler`, `teklifler`, `kodlar`.
+`otomatik_kurallar`, `talepler`, `teklifler`, `kodlar`, `kampanyalar` (reklamlar).
+
+Depolama: herkese açık `kampanya` klasörü (reklam fotoğrafları, en fazla 2 MB). Her kafe yalnızca
+`<kafe id>/` klasörüne yükleyebilir/silebilir. Fotoğraflar telefonda 1400 px'e küçültülüp JPEG yüklenir.
 
 Kurallar istemcide değil, veritabanında zorunlu. Önemli iş akışları `security definer` işlemlerle yapılır:
 `talep_ac`, `talep_iptal`, `teklif_ver`, `teklif_sec`, `son_kodum`, `kod_kullan`,
@@ -68,6 +71,10 @@ Yardımcılar `private` şemasında (API'ye açık değil): `menzil_m`, `mesafe_
 - Kullanılmayan kod uyarı yazar; 7 gün içinde 2 uyarıda 24 saat talep açılamaz.
   Müşteri günde en fazla 10 talep açar. Yönetici hesapları bu iki sınırdan muaf (deneme için).
 - İşletme en düşük hesap tutarı belirleyebilir (müşteri teklifte görür).
+- Reklamlar: işletme panelinde Reklam sekmesi (fotoğraf, başlık, açıklama, oran, kapsam; en fazla 5 açık).
+  Müşteri ana ekranında kayan afiş; `REKLAM_YARICAP` (25 km) içindeki kafelerin reklamları, yakından uzağa.
+  "Fırsatı Gör" kafe sayfasını açar; "Bu fırsatla teklif iste" talep formunu o oran ve kapsamla doldurur.
+  Reklam bir taahhüt değil; talep yine bütün kafelere gider. Reklam şimdilik planlardan bağımsız (ücretsiz).
 - Müşteri kod ekranında QR ve yazılı kod birlikte görünür. QR içeriği `DIBS:` + kod (eski `BENDENSIN:` da okunur).
   İşletme "Kamerayla QR okut" ile okutur; kamera açılmazsa kodu elle yazar (elle giriş her zaman kalır).
 
