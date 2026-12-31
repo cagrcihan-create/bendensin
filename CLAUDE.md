@@ -1,4 +1,4 @@
-# BENDENSİN — proje notları
+# dibs (eski adı BENDENSİN) — proje notları
 
 Bu dosya, bu projede çalışacak Claude oturumları için. Depo herkese açık:
 buraya e-posta, telefon, kullanıcı kimliği ya da gizli anahtar yazma.
@@ -11,6 +11,12 @@ Kafeler kabul eder ya da karşı teklif verir, müşteri bir teklifi seçer ve
 Kafe sahibi teknik bilgisi az olan biri; açıklamalar Türkçe, sade ve adım adım olmalı.
 
 ## Nerede ne var
+
+- Uygulamanın adı 31 Aralık 2026'da **dibs** oldu. Depo, site adresi ve veritabanı adı eski (`bendensin`) kaldı;
+  adres değişirse telefona eklenmiş uygulamalar kırılır.
+- Görünüm: beyaz zemin, siyah yazı, limon yeşili vurgu (`--limon:#D2F23C`). Başlık/logo Outfit 800, metin Plus Jakarta Sans.
+  Limon yeşili yazı rengi olarak kullanılmaz (beyazda okunmaz); yalnızca zemin, düğme ve vurgu çizgisi.
+- `giris-gorsel.jpg`: giriş ekranındaki görsel, kullanıcının gönderdiği tasarım örneğinden kesildi.
 
 - Site: https://cagrcihan-create.github.io/bendensin (GitHub Pages, `main` dalı, kök klasör)
 - Depo: `cagrcihan-create/bendensin`
@@ -62,7 +68,7 @@ Yardımcılar `private` şemasında (API'ye açık değil): `menzil_m`, `mesafe_
 - Kullanılmayan kod uyarı yazar; 7 gün içinde 2 uyarıda 24 saat talep açılamaz.
   Müşteri günde en fazla 10 talep açar. Yönetici hesapları bu iki sınırdan muaf (deneme için).
 - İşletme en düşük hesap tutarı belirleyebilir (müşteri teklifte görür).
-- Müşteri kod ekranında QR ve yazılı kod birlikte görünür. QR içeriği `BENDENSIN:` + kod.
+- Müşteri kod ekranında QR ve yazılı kod birlikte görünür. QR içeriği `DIBS:` + kod (eski `BENDENSIN:` da okunur).
   İşletme "Kamerayla QR okut" ile okutur; kamera açılmazsa kodu elle yazar (elle giriş her zaman kalır).
 
 ## Yayından önce yapılacaklar

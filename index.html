@@ -3,24 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BENDENSİN</title>
-<meta name="theme-color" content="#12211E">
+<title>dibs</title>
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BENDENSİN">
+<meta name="apple-mobile-web-app-title" content="dibs">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-/* Düzen: tek sütun, telefon öncelikli; üstte harita, altta işlem alanı. */
+/* dibs: beyaz zemin, siyah yazı, limon yeşili vurgu. Tek sütun, telefon öncelikli. */
 :root{
-  --zemin:#F3F5F4; --kart:#FFFFFF; --murekkep:#12211E; --soluk:#4F5F5B; --cizgi:#D5DCDA; --cizgi-koyu:#7C8B87;
-  --turuncu:#B8410B; --yesil:#0E6B63; --acik-yesil:#E1E8E5; --hata:#A12B1F;
-  --baslik:'Space Grotesk',system-ui,sans-serif; --govde:Inter,system-ui,-apple-system,sans-serif;
+  --zemin:#FFFFFF; --kart:#FFFFFF; --murekkep:#111111; --soluk:#5C5F57; --cizgi:#E6E8E1; --cizgi-koyu:#B9BCB2;
+  --limon:#D2F23C; --limon-koyu:#B9DB1E; --acik:#F3F4EF;
+  --turuncu:#111111; --yesil:#2F6F0F; --acik-yesil:#F1F3EA; --hata:#B3261E;
+  --golge:0 2px 10px rgba(17,17,17,.06),0 8px 24px rgba(17,17,17,.06);
+  --baslik:'Outfit',system-ui,sans-serif; --govde:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -29,7 +31,9 @@ body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--go
 #app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 .ic{padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;flex:1}
 .ust-bosluk{padding-top:calc(28px + env(safe-area-inset-top))}
-h1,h2,h3{font-family:var(--baslik);font-weight:700;margin:0;line-height:1.12;text-wrap:balance}
+h1,h2,h3{font-family:var(--baslik);font-weight:700;margin:0;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+.logo{font-family:var(--baslik);font-weight:800;letter-spacing:-.05em;line-height:.9;color:var(--murekkep)}
+.vurgu{background:linear-gradient(transparent 58%,var(--limon) 58%);padding:0 2px}
 h1{font-size:30px} h2{font-size:22px} h3{font-size:18px}
 p{margin:0}
 .soluk{color:var(--soluk);font-size:14px}
@@ -43,60 +47,70 @@ p{margin:0}
 .sar{flex-wrap:wrap}
 .buyu{flex:1;min-width:0}
 button{font-family:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yesil);outline-offset:2px}
-.btn{min-height:48px;padding:0 18px;border-radius:14px;border:1.5px solid var(--murekkep);background:transparent;color:var(--murekkep);font-size:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn.ana{background:var(--turuncu);border-color:var(--turuncu);color:#fff}
-.btn.yesil{background:var(--yesil);border-color:var(--yesil);color:#fff}
-.btn.buyuk{min-height:56px;font-size:17px;border-radius:16px}
-.btn.dar{min-height:44px;padding:0 14px;font-size:15px;border-radius:12px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--murekkep);outline-offset:2px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--cizgi-koyu);background:#fff;color:var(--murekkep);font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.ana{background:var(--limon);border-color:var(--limon);color:var(--murekkep);box-shadow:0 6px 18px rgba(185,219,30,.35)}
+.btn.yesil{background:var(--murekkep);border-color:var(--murekkep);color:#fff}
+.btn.buyuk{min-height:58px;font-size:18px}
+.btn.dar{min-height:44px;padding:0 16px;font-size:15px}
 .btn.tam{width:100%}
 .btn:disabled{opacity:.55;cursor:default}
 .yazi-btn{min-height:44px;padding:0 6px;border:none;background:transparent;color:var(--murekkep);font-size:15px;font-weight:600;text-decoration:underline}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #B9C4C1;background:#fff;color:var(--murekkep);font-size:14px;font-weight:600}
-.chip[aria-pressed="true"]{background:var(--murekkep);border-color:var(--murekkep);color:#fff}
-.chip.kare{border-radius:12px;font-family:var(--baslik);font-weight:700;font-size:17px;padding:0;min-height:52px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--cizgi);background:#fff;color:var(--murekkep);font-size:14px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--limon);border-color:var(--limon);color:var(--murekkep);font-weight:700}
+.chip.kare{border-radius:16px;font-family:var(--baslik);font-weight:700;font-size:17px;padding:0;min-height:52px}
 .izgara{display:grid;gap:8px}
-.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:16px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:16px;box-shadow:var(--golge)}
 .kart.koyu{background:var(--murekkep);border-color:var(--murekkep);color:#fff}
-.kart.koyu .soluk{color:#C9DFD1}
-.kart.kesik{background:transparent;border:1.5px dashed var(--cizgi-koyu)}
-.rozet{display:inline-block;padding:6px 10px;border-radius:14px;background:var(--murekkep);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.kart.koyu .soluk{color:#D8DBD0}
+.kart.koyu .oran-yazi,.kart.koyu .vurgu{color:var(--limon);background:none}
+.kart.kesik{background:transparent;border:1.5px dashed var(--cizgi-koyu);box-shadow:none}
+.rozet{display:inline-block;padding:7px 12px;border-radius:999px;background:var(--murekkep);color:var(--limon);font-size:13px;font-weight:600;white-space:nowrap}
 .rozet.acik{background:var(--acik-yesil);color:var(--murekkep)}
 label{font-size:14px;font-weight:600}
 select.oran-secici{font-family:var(--baslik);font-weight:700;font-size:20px;height:56px}
-input,select{font-family:inherit;font-size:16px;height:48px;width:100%;padding:0 14px;border-radius:12px;border:1.5px solid var(--cizgi-koyu);background:#fff;color:var(--murekkep)}
+input,select{font-family:inherit;font-size:16px;height:52px;width:100%;padding:0 16px;border-radius:16px;border:1.5px solid var(--cizgi);background:var(--acik);color:var(--murekkep)}
+input:focus,select:focus{border-color:var(--murekkep);background:#fff;outline:none}
 .alan{display:flex;flex-direction:column;gap:6px}
-.sekmeler{display:grid;gap:4px;padding:4px;border-radius:16px;background:var(--acik-yesil)}
-.sekmeler button{height:44px;padding:0;border-radius:12px;border:none;background:transparent;color:#33433F;font-size:14px;font-weight:600}
-.sekmeler button[aria-pressed="true"]{background:#fff;color:var(--murekkep)}
-.harita{height:38vh;min-height:220px;max-height:340px;background:#E1E8E5;position:relative;z-index:0}
+.sekmeler{display:grid;gap:4px;padding:4px;border-radius:999px;background:var(--acik)}
+.sekmeler button{height:44px;padding:0;border-radius:999px;border:none;background:transparent;color:#4A4D45;font-size:14px;font-weight:600}
+.sekmeler button[aria-pressed="true"]{background:var(--limon);color:var(--murekkep);font-weight:700}
+.harita{height:34vh;min-height:200px;max-height:320px;background:#EEF0EA;position:relative;z-index:0}
 .harita.kisa{height:26vh;min-height:180px}
 .harita-ust{position:absolute;z-index:500;top:calc(12px + env(safe-area-inset-top));right:12px}
 .harita-sol{position:absolute;z-index:500;top:calc(12px + env(safe-area-inset-top));left:12px}
-.yuvarlak{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #fff;background:var(--murekkep);color:#fff;font-size:14px;font-weight:600}
+.yuvarlak{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff;background:var(--murekkep);color:#fff;font-size:14px;font-weight:600}
 .yuvarlak.beyaz{background:#fff;color:var(--murekkep);border-color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.pin{background:var(--murekkep);color:#fff;border:2px solid #fff;border-radius:22px;font-family:var(--baslik);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.nokta{background:var(--yesil);border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 6px rgba(14,107,99,.2)}
-.kafe-nokta{background:var(--turuncu);border:2px solid #fff;border-radius:50%}
-.oran-kutu{width:64px;height:64px;flex-shrink:0;border-radius:14px;background:var(--yesil);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--baslik);font-weight:700;font-size:22px}
-.oran-yazi{font-family:var(--baslik);font-weight:700;font-size:24px;color:var(--turuncu)}
+.pin{background:var(--murekkep);color:var(--limon);border:2px solid #fff;border-radius:22px;font-family:var(--baslik);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.nokta{background:var(--murekkep);border:3px solid var(--limon);border-radius:50%;box-shadow:0 0 0 7px rgba(210,242,60,.35)}
+.kafe-nokta{background:var(--limon);border:2px solid var(--murekkep);border-radius:50%}
+.oran-kutu{width:64px;height:64px;flex-shrink:0;border-radius:18px;background:var(--limon);color:var(--murekkep);display:flex;align-items:center;justify-content:center;font-family:var(--baslik);font-weight:700;font-size:22px}
+.oran-yazi{font-family:var(--baslik);font-weight:800;font-size:24px;color:var(--murekkep);background:linear-gradient(transparent 60%,var(--limon) 60%);padding:0 3px;white-space:nowrap}
 .kod{font-family:var(--baslik);font-weight:700;font-size:44px;letter-spacing:.14em;text-align:center}
-.qr-kutu{background:#FFFFFF;padding:12px;border-radius:14px;line-height:0}
+.qr-kutu{background:#FFFFFF;padding:12px;border-radius:18px;line-height:0;border:1px solid var(--cizgi)}
 .qr-kutu svg{display:block;width:196px;height:196px}
 .qr-perde{position:fixed;inset:0;z-index:2500;background:#000;display:flex;flex-direction:column;color:#fff}
 .qr-perde video{flex:1;width:100%;min-height:0;object-fit:cover}
 .qr-cerceve{position:absolute;left:50%;top:45%;width:230px;height:230px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
 .qr-alt{padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;background:#000}
 .sayac{display:flex;align-items:center;gap:14px}
-.sayac button{width:44px;height:44px;border-radius:22px;border:1.5px solid #B9C4C1;background:#fff;color:var(--murekkep);font-size:22px;line-height:1}
+.sayac button{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--cizgi);background:#fff;color:var(--murekkep);font-size:22px;line-height:1}
 .sayac span{font-family:var(--baslik);font-weight:700;font-size:24px;min-width:22px;text-align:center}
 .menu-satir{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--acik-yesil)}
 .menu-satir:last-child{border-bottom:none}
 .fiyat{font-family:var(--baslik);font-weight:700;font-size:17px;white-space:nowrap}
-.fiyat.indirimli{color:var(--turuncu)}
+.fiyat.indirimli{color:var(--murekkep);background:linear-gradient(transparent 60%,var(--limon) 60%)}
 ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(440px,calc(100% - 32px));background:var(--murekkep);color:#fff;padding:12px 16px;border-radius:14px;font-size:15px;font-weight:500;z-index:2000;display:none}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(440px,calc(100% - 32px));background:var(--murekkep);color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;font-weight:500;z-index:2000;display:none}
 #toast.hata{background:var(--hata)}
+.giris-ust{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.giris-ust .logo{font-size:84px}
+.giris-gorsel{width:min(100%,320px);height:auto;align-self:center;display:block;mix-blend-mode:multiply}
+.ust-cubuk{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;background:#fff}
+.ust-cubuk .logo{font-size:40px}
+.profil-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--cizgi);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--murekkep)}
+.konum-hap{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:#fff;box-shadow:var(--golge);font-size:14px;font-weight:600;max-width:100%}
+.konum-hap svg{flex-shrink:0}
 .yukleniyor{flex:1;display:flex;align-items:center;justify-content:center;color:var(--soluk)}
 .leaflet-container{font-family:var(--govde)}
 </style>
@@ -112,7 +126,7 @@ ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction
 const SUPA_URL = 'https://oeapprlxcipkjbfoilcm.supabase.co';
 const SUPA_KEY = 'sb_publishable_ol7ux6gb9ajfh7ux-_G_Tg_p_LfsAC9';
 const KOD_UCRETI = 10;
-const SURUM = '2026-11-27-1'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
+const SURUM = '2026-12-31-1'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
 const YARICAP = Infinity; // Şimdilik mesafe sınırı yok. Geri açmak için metre yaz (örn. 1500) ve veritabanındaki private.menzil_m() ile aynı yap.
 const SINIR_VAR = isFinite(YARICAP);
 const KAPSAMLAR = ['Yemek', 'İçecek', 'Tatlı', 'Yemek + içecek', 'Tüm menü'];
@@ -149,6 +163,10 @@ function mesafeYazi(m) {
   const dk = Math.max(1, Math.round(m / 80));
   return (m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km') + ' · ' + dk + ' dk yürüme';
 }
+const IKON = {
+  konum: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="#D2F23C"/></svg>',
+  profil: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
+};
 const ORANLAR = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 function oranSecici(id, etiket, secili, liste) {
   return '<div class="alan"><label for="' + id + '" style="font-size:15px;font-weight:600">' + etiket + '</label>' +
@@ -159,7 +177,8 @@ function oranSecici(id, etiket, secili, liste) {
 /* ---------- QR ---------- */
 const QR_URET = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
 const QR_OKU = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
-const QR_ON_EK = 'BENDENSIN:';
+const QR_ON_EK = 'DIBS:';
+const QR_ESKI_ON_EKLER = ['BENDENSIN:'];
 const yuklenenler = {};
 function scriptYukle(src) {
   if (!yuklenenler[src]) {
@@ -180,12 +199,13 @@ function qrSvg(metin) {
   const n = qr.getModuleCount(), m = 2, t = n + m * 2;
   let yol = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) yol += 'M' + (x + m) + ' ' + (y + m) + 'h1v1h-1z';
-  return '<svg viewBox="0 0 ' + t + ' ' + t + '" shape-rendering="crispEdges" role="img" aria-label="İndirim kodunun QR görüntüsü"><rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + yol + '" fill="#12211E"/></svg>';
+  return '<svg viewBox="0 0 ' + t + ' ' + t + '" shape-rendering="crispEdges" role="img" aria-label="İndirim kodunun QR görüntüsü"><rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + yol + '" fill="#111111"/></svg>';
 }
-// Okunan QR'dan kodu çıkarır: "BENDENSIN:K7M42Q" ya da yalnızca "K7M42Q".
+// Okunan QR'dan kodu çıkarır: "DIBS:K7M42Q" (eski: "BENDENSIN:") ya da yalnızca "K7M42Q".
 function qrKod(metin) {
   const t = String(metin || '').trim().toUpperCase();
-  const govde = t.startsWith(QR_ON_EK) ? t.slice(QR_ON_EK.length) : t;
+  const ek = [QR_ON_EK].concat(QR_ESKI_ON_EKLER).find((e) => t.startsWith(e));
+  const govde = ek ? t.slice(ek.length) : t;
   const temiz = govde.replace(/[^A-Z0-9]/g, '');
   return /^[A-Z0-9]{6}$/.test(temiz) ? temiz : null;
 }
@@ -204,7 +224,7 @@ async function qrAc() {
   perde.setAttribute('role', 'dialog'); perde.setAttribute('aria-label', 'QR okut');
   perde.innerHTML = '<video playsinline muted autoplay></video><div class="qr-cerceve"></div>' +
     '<div class="qr-alt"><p id="qr-durum" style="text-align:center;font-weight:600">Kamera açılıyor…</p>' +
-    '<button type="button" class="btn tam" style="background:#fff;color:#12211E" data-a="qr-kapat">Kapat, kodu elle yaz</button></div>';
+    '<button type="button" class="btn tam" style="background:#fff;color:#111" data-a="qr-kapat">Kapat, kodu elle yaz</button></div>';
   document.body.appendChild(perde);
   const o = qrOkuyucu = { perde, bitti: false };
   const durum = (m) => { const d = perde.querySelector('#qr-durum'); if (d) d.textContent = m; };
@@ -237,7 +257,7 @@ async function qrAc() {
             if (g) { g.value = kod; calistir(kodOnayla, null); }
             return;
           }
-          durum('Bu QR bir BENDENSİN kodu değil.');
+          durum('Bu QR bir dibs kodu değil.');
         }
       }
       requestAnimationFrame(tara);
@@ -383,8 +403,10 @@ EKRAN.giris = {
   html() {
     const g = S.giris, uye = g.mod === 'uye', isl = g.rol === 'isletme';
     return '<div class="ic ust-bosluk">' +
-      '<div class="sutun"><span class="ust-yazi">BENDENSİN</span><h1>' + (uye ? 'Üye ol' : 'Giriş yap') + '</h1>' +
-      '<p class="soluk">Yakındaki kafelerden menü fiyatları üzerinden indirim teklifi al.</p></div>' +
+      '<div class="giris-ust"><div class="logo" role="img" aria-label="dibs">dibs</div>' +
+      '<p class="soluk" style="font-size:16px;font-weight:500">Çevrendeki en iyi fırsatları keşfet</p></div>' +
+      (uye ? '' : '<img class="giris-gorsel" src="giris-gorsel.jpg" width="500" height="410" alt="Akşam ışıkları altında göl kenarında bir kafe terası">') +
+      '<h2 style="text-align:center">' + (uye ? 'Hesap oluştur' : 'Hoş geldin') + '</h2>' +
       '<div class="sekmeler" style="grid-template-columns:1fr 1fr">' +
         '<button type="button" data-a="giris-mod" data-v="giris" aria-pressed="' + !uye + '">Giriş yap</button>' +
         '<button type="button" data-a="giris-mod" data-v="uye" aria-pressed="' + uye + '">Üye ol</button></div>' +
@@ -463,8 +485,10 @@ async function yukle() {
 EKRAN.talep = {
   html() {
     const f = S.f;
-    return '<div style="position:relative"><div id="harita" class="harita"></div>' +
-      '<div class="harita-ust"><button type="button" class="yuvarlak" data-a="git" data-v="hesap">Hesabım</button></div></div>' +
+    return '<div class="ust-cubuk"><div class="logo" role="img" aria-label="dibs">dibs</div>' +
+        '<div class="satir" style="gap:8px;min-width:0"><span class="konum-hap" style="min-width:0">' + IKON.konum + '<span id="konum-yer" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(S.konumAdi || 'Konumun') + '</span></span>' +
+        '<button type="button" class="profil-btn" data-a="git" data-v="hesap" aria-label="Hesabım">' + IKON.profil + '</button></div></div>' +
+      '<div style="position:relative"><div id="harita" class="harita"></div></div>' +
       '<div class="ic">' +
       (S.kod && S.kod.durum === 'aktif' && new Date(S.kod.bitis).getTime() > Date.now()
         ? '<div class="kart sutun"><div class="sutun" style="gap:2px"><span style="font-weight:600">Kullanılmayı bekleyen kodun var</span>' +
@@ -498,13 +522,32 @@ EKRAN.talep = {
     q(db.from('kafeler').select('id,ad,lat,lng').eq('onayli', true)).then((l) => { S.kafeler = l; if (S.view === 'talep') talepHaritaCiz(); }).catch(() => {});
   }
 };
+// Konumun semt / ilçe adını bir kez bulur ve üstteki hapta gösterir.
+let konumAdiIstendi = false;
+function konumAdiBul() {
+  if (!S.konum || S.konumAdi || konumAdiIstendi) return;
+  konumAdiIstendi = true;
+  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=tr&lat=' + S.konum.lat + '&lon=' + S.konum.lng)
+    .then((r) => r.ok ? r.json() : null)
+    .then((d) => {
+      const a = (d && d.address) || {};
+      const semt = a.town || a.city_district || a.district || a.suburb || a.county || a.village || '';
+      const il = a.province || a.state || a.city || '';
+      const ad = [semt, il].filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).join(', ');
+      if (!ad) return;
+      S.konumAdi = ad;
+      const el = $('#konum-yer'); if (el) el.textContent = ad;
+    })
+    .catch(() => {});
+}
 function talepHaritaCiz() {
   if (!katman) return;
   katman.clearLayers();
   (S.kafeler || []).forEach((k) => L.marker([k.lat, k.lng], { icon: kafeIkon(), title: k.ad, keyboard: false }).addTo(katman));
   const y = $('#konum-yazi');
   if (S.konum) {
-    if (SINIR_VAR) L.circle([S.konum.lat, S.konum.lng], { radius: YARICAP, color: '#0E6B63', weight: 1.5, dashArray: '5 5', fillColor: '#0E6B63', fillOpacity: 0.08, interactive: false }).addTo(katman);
+    konumAdiBul();
+    if (SINIR_VAR) L.circle([S.konum.lat, S.konum.lng], { radius: YARICAP, color: '#111111', weight: 1.5, dashArray: '5 5', fillColor: '#D2F23C', fillOpacity: 0.18, interactive: false }).addTo(katman);
     L.marker([S.konum.lat, S.konum.lng], { icon: benIkon(), keyboard: false }).addTo(katman);
     const yakin = (S.kafeler || []).filter((k) => mesafe(S.konum.lat, S.konum.lng, k.lat, k.lng) <= YARICAP).length;
     if (y) y.textContent = S.kafeler ? (SINIR_VAR ? (yakin ? 'Çevrende ' + yakin + ' kafe var (1,5 km).' : 'Çevrende henüz kayıtlı kafe yok (1,5 km).') : (yakin ? 'Talebin ' + yakin + ' kayıtlı kafeye gidecek.' : 'Henüz kayıtlı kafe yok.')) : 'Konumun alındı.';
@@ -758,7 +801,7 @@ async function basvuruGonder() {
 EKRAN.bekleme = {
   html() {
     return '<div class="ic ust-bosluk">' +
-      '<div class="sutun" style="gap:4px"><span class="ust-yazi">İşletme paneli</span><h1>' + esc(S.kafe.ad) + '</h1></div>' +
+      '<div class="sutun" style="gap:6px"><span class="satir" style="gap:8px"><span class="logo" style="font-size:28px">dibs</span><span class="ust-yazi">İşletme</span></span><h1>' + esc(S.kafe.ad) + '</h1></div>' +
       '<div class="kart sutun"><h3>Başvurun alındı</h3><p class="soluk">Bilgilerin inceleniyor. Onaylanınca bu ekran panele dönüşür ve yakınındaki talepleri görmeye başlarsın.</p></div>' +
       '<button type="button" class="btn ana tam" data-a="yenile">Onay durumunu kontrol et</button>' +
       (S.profil.yonetici ? '<button type="button" class="btn yesil tam" data-a="git" data-v="yonetici">İşletme başvurularını yönet</button>' : '') +
@@ -812,7 +855,7 @@ EKRAN.panel = {
   html() {
     const sekmeler = [['talepler', 'Talepler'], ['otomatik', 'Otomatik'], ['menu', 'Menü'], ['hesap', 'Hesap']];
     return '<div class="ic ust-bosluk">' +
-      '<div class="satir arasi"><div class="sutun" style="gap:2px;min-width:0"><span class="ust-yazi">İşletme paneli</span><h2>' + esc(S.kafe.ad) + '</h2></div>' +
+      '<div class="satir arasi"><div class="sutun" style="gap:4px;min-width:0"><span class="satir" style="gap:8px"><span class="logo" style="font-size:28px">dibs</span><span class="ust-yazi">İşletme</span></span><h2>' + esc(S.kafe.ad) + '</h2></div>' +
         '<span class="rozet">' + esc(PLAN_AD[S.kafe.plan] || 'Ücretsiz') + ' üye</span></div>' +
       '<div class="sekmeler" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
         sekmeler.map((s) => '<button type="button" data-a="sekme" data-v="' + s[0] + '" aria-pressed="' + (S.sekme === s[0]) + '">' + s[1] + '</button>').join('') + '</div>' +
@@ -1205,7 +1248,7 @@ async function surumKontrol() {
       const b = document.createElement('button');
       b.id = 'guncelle'; b.type = 'button';
       b.textContent = 'Yeni sürüm hazır. Güncellemek için dokun.';
-      b.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:3000;min-height:48px;border:none;border-radius:14px;background:#0E6B63;color:#fff;font:600 15px Inter,system-ui,sans-serif;padding:0 14px';
+      b.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:3000;min-height:48px;border:none;border-radius:999px;background:#D2F23C;color:#111;box-shadow:0 6px 18px rgba(0,0,0,.18);font:700 15px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 14px';
       b.onclick = () => location.replace('./?s=' + Date.now());
       document.body.appendChild(b);
     }
