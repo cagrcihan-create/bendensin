@@ -129,7 +129,10 @@ ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction
 .kapsam-izgara{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .kapsam-kart{grid-column:span 2;position:relative;min-height:100px;padding:12px 6px;border:1.5px solid var(--cizgi);border-radius:20px;background:#FAFAF7;color:var(--murekkep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;line-height:1.15;text-align:center;transition:transform .12s ease,background-color .18s ease,border-color .18s ease}
 .kapsam-kart.iki{grid-column:span 3}
-.kapsam-kart.tam{grid-column:span 6;min-height:96px}
+.kapsam-kart.tam{grid-column:span 6;min-height:64px;flex-direction:row;justify-content:flex-start;padding:0 18px;gap:12px}
+.kapsam-kart.tam svg{width:30px;height:30px}
+.kapsam-kart.tam .tik{top:50%;right:18px;margin-top:-12px}
+.talep-ozet{background:var(--acik);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
 .kapsam-kart svg{width:44px;height:40px}
 .kapsam-kart.iki svg{width:70px}
 .kapsam-kart .tik{position:absolute;top:8px;right:8px;width:24px;height:24px;display:none}
@@ -169,13 +172,14 @@ input.kaydirak::-moz-range-thumb{width:24px;height:24px;border-radius:50%;backgr
 const SUPA_URL = 'https://oeapprlxcipkjbfoilcm.supabase.co';
 const SUPA_KEY = 'sb_publishable_ol7ux6gb9ajfh7ux-_G_Tg_p_LfsAC9';
 const KOD_UCRETI = 10;
-const SURUM = '2027-01-02-1'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
+const SURUM = '2027-01-02-2'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
 const YARICAP = Infinity; // Şimdilik mesafe sınırı yok. Geri açmak için metre yaz (örn. 1500) ve veritabanındaki private.menzil_m() ile aynı yap.
 const SINIR_VAR = isFinite(YARICAP);
-const KAPSAMLAR = ['Yemek', 'İçecek', 'Tatlı', 'Yemek + içecek', 'İçecek + tatlı', 'Tüm menü'];
+const KAPSAMLAR = ['Yemek', 'İçecek', 'Tatlı', 'Yemek + içecek', 'Yemek + tatlı', 'İçecek + tatlı', 'Tüm menü'];
+const ANA_KAPSAM = ['Yemek', 'İçecek', 'Tatlı'];
 const KAPSAM_KATEGORI = {
   'Yemek': ['Yemek'], 'İçecek': ['İçecek'], 'Tatlı': ['Tatlı'],
-  'Yemek + içecek': ['Yemek', 'İçecek'], 'İçecek + tatlı': ['İçecek', 'Tatlı'], 'Tüm menü': ['Yemek', 'İçecek', 'Tatlı']
+  'Yemek + içecek': ['Yemek', 'İçecek'], 'Yemek + tatlı': ['Yemek', 'Tatlı'], 'İçecek + tatlı': ['İçecek', 'Tatlı'], 'Tüm menü': ['Yemek', 'İçecek', 'Tatlı']
 };
 
 const db = window.supabase.createClient(SUPA_URL, SUPA_KEY);
@@ -230,11 +234,28 @@ const KAPSAM_IKON = (() => {
   };
 })();
 const TIK = '<svg class="tik" aria-hidden="true" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#111"/><path d="m8.5 14.5 3.5 3.5 7.5-8" fill="none" stroke="#D2F23C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function kapsamKartlari(secili) {
-  const sinif = { 'Yemek + içecek': 'iki', 'İçecek + tatlı': 'iki', 'Tüm menü': 'tam' };
-  return '<div class="kapsam-izgara" role="group" aria-label="İndirim neye uygulansın?">' + KAPSAMLAR.map((k) =>
-    '<button type="button" class="kapsam-kart ' + (sinif[k] || '') + '" data-a="sec" data-g="kapsam" data-v="' + esc(k) + '" aria-pressed="' + (k === secili) + '">' +
-      KAPSAM_IKON[k] + '<span>' + esc(k) + '</span>' + TIK + '</button>').join('') + '</div>';
+// Müşteri ve işletme Yemek / İçecek / Tatlı'dan istediği kadarını seçer; seçim tek bir kapsam adına çevrilir.
+function kapsamAdi(liste) {
+  const l = ANA_KAPSAM.filter((k) => liste.includes(k));
+  if (l.length === 3) return 'Tüm menü';
+  if (l.length === 2) return l[0] + ' + ' + l[1].toLocaleLowerCase('tr');
+  return l[0] || 'Tüm menü';
+}
+function kapsamKartlari(secili, grup) {
+  const l = KAPSAM_KATEGORI[secili] || ANA_KAPSAM;
+  const kart = (k, sinif, basili) => '<button type="button" class="kapsam-kart ' + sinif + '" data-a="kapsam-sec" data-g="' + grup + '" data-v="' + esc(k) + '" aria-pressed="' + basili + '">' +
+    KAPSAM_IKON[k] + '<span>' + esc(k) + '</span>' + TIK + '</button>';
+  return '<div class="kapsam-izgara" role="group" aria-label="İndirim neye uygulansın?">' +
+    ANA_KAPSAM.map((k) => kart(k, '', l.includes(k))).join('') + kart('Tüm menü', 'tam', l.length === 3) + '</div>';
+}
+function kapsamKartGuncelle(grup, kapsam) {
+  const l = KAPSAM_KATEGORI[kapsam] || [];
+  document.querySelectorAll('[data-a="kapsam-sec"][data-g="' + grup + '"]').forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.dataset.v === 'Tüm menü' ? l.length === 3 : l.includes(b.dataset.v))));
+}
+function talepOzet() {
+  const el = $('#t-ozet');
+  if (el) el.textContent = S.f.kapsam + ' · %' + S.f.oran + ' indirim · ' + S.f.kisi + ' kişi';
 }
 const ORAN_EN_AZ = 10, ORAN_EN_COK = 60;
 function oranKaydirak(oran) {
@@ -255,6 +276,7 @@ function oranKaydirakGuncelle(el) {
     d.textContent = '%' + v;
     d.classList.remove('zipla'); void d.offsetWidth; d.classList.add('zipla');
   }
+  talepOzet();
 }
 const ORANLAR = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 function oranSecici(id, etiket, secili, liste) {
@@ -589,13 +611,14 @@ EKRAN.talep = {
           '<span class="soluk kucuk">' + esc(S.talep.kisi + ' kişi · ' + S.talep.kapsam + ' · %' + S.talep.oran) + '. Yeni talep açarsan bu kapanır.</span></div>' +
           '<button type="button" class="btn yesil dar" data-a="git" data-v="teklifler">Tekliflere dön</button></div>' : '') +
       '<div class="sutun" style="gap:6px"><h1 style="font-size:34px;font-weight:800">Menüden ne kadar indirim istiyorsun?</h1><p id="konum-yazi" class="soluk">Konumun alınıyor…</p></div>' +
-      '<div class="sutun" style="gap:12px"><span style="font-size:20px;font-weight:700;font-family:var(--baslik)">İndirim neye uygulansın?</span>' +
-        kapsamKartlari(f.kapsam) +
+      '<div class="sutun" style="gap:12px"><div class="sutun" style="gap:2px"><span style="font-size:20px;font-weight:700;font-family:var(--baslik)">İndirim neye uygulansın?</span><span class="soluk kucuk">Bir veya birden fazla seç.</span></div>' +
+        kapsamKartlari(f.kapsam, 'kapsam') +
         '<span class="soluk kucuk">Alkollü içecekler dahil değildir.</span></div>' +
       '<div class="satir arasi"><span style="font-size:20px;font-weight:700;font-family:var(--baslik)">Kaç kişisiniz?</span>' +
         '<div class="sayac2"><button type="button" data-a="kisi" data-v="-1" aria-label="Kişi sayısını azalt">−</button><span id="kisi-sayi" aria-live="polite">' + f.kisi + '</span>' +
         '<button type="button" data-a="kisi" data-v="1" aria-label="Kişi sayısını artır">+</button></div></div>' +
       oranKaydirak(f.oran) +
+      '<div class="talep-ozet"><span class="soluk kucuk">Talebin</span><span id="t-ozet" style="font-weight:700">' + esc(f.kapsam + ' · %' + f.oran + ' indirim · ' + f.kisi + ' kişi') + '</span></div>' +
       '<div class="sutun" style="margin-top:auto"><button type="button" class="btn ana buyuk tam" style="font-size:20px" data-a="talep-ac">Teklif iste <span aria-hidden="true" style="font-size:22px">→</span></button>' +
         '<p class="soluk kucuk" style="text-align:center">Talebin 15 dakika açık kalır.</p></div>' +
       '</div>';
@@ -1054,7 +1077,7 @@ SEKME.talepler = function () {
       '<div class="kart satir arasi"><div class="sutun" style="gap:2px"><span class="soluk kucuk" style="font-weight:600">Müşterinin isteği</span>' +
         '<span style="font-weight:600">' + esc(t.kisi + ' kişi · ' + t.kapsam) + '</span></div><span class="oran-yazi">%' + Number(t.oran) + '</span></div>' +
       '<h2>Karşı teklifin</h2>' +
-      '<div class="sutun"><span style="font-size:15px;font-weight:600">Hangi ürünlerde indirim vereceksin?</span><div class="satir sar" style="gap:8px">' + chipler('k-kapsam', KAPSAMLAR, k.kapsam) + '</div></div>' +
+      '<div class="sutun" style="gap:10px"><div class="sutun" style="gap:2px"><span style="font-size:15px;font-weight:600">Hangi ürünlerde indirim vereceksin?</span><span class="soluk kucuk">Bir veya birden fazla seç.</span></div>' + kapsamKartlari(k.kapsam, 'k-kapsam') + '</div>' +
       oranSecici('k-oran', 'Yüzde kaç indirim?', k.oran) +
       '<p class="soluk kucuk">Alkollü içecekler hiçbir teklife dahil değildir.</p>' +
       '<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:auto"><button type="button" class="btn" data-a="karsi-vazgec">Vazgeç</button>' +
@@ -1399,7 +1422,21 @@ const ISLEM = {
     }
     secimiGuncelle(g, v);
   },
-  'kisi': (el) => { S.f.kisi = Math.min(12, Math.max(1, S.f.kisi + Number(el.dataset.v))); $('#kisi-sayi').textContent = S.f.kisi; },
+  'kapsam-sec': (el) => {
+    const g = el.dataset.g, v = el.dataset.v;
+    const hedef = g === 'k-kapsam' ? S.karsi : S.f;
+    if (!hedef) return;
+    let l = (KAPSAM_KATEGORI[hedef.kapsam] || []).slice();
+    if (v === 'Tüm menü') l = ANA_KAPSAM.slice();
+    else if (l.includes(v)) {
+      if (l.length === 1) { toast('En az bir kategori seçili olmalı.'); return; }
+      l = l.filter((x) => x !== v);
+    } else l.push(v);
+    hedef.kapsam = kapsamAdi(l);
+    kapsamKartGuncelle(g, hedef.kapsam);
+    if (g === 'kapsam') talepOzet();
+  },
+  'kisi': (el) => { S.f.kisi = Math.min(12, Math.max(1, S.f.kisi + Number(el.dataset.v))); $('#kisi-sayi').textContent = S.f.kisi; talepOzet(); },
   'talep-ac': async () => {
     const o = $('#t-oran'); if (o) S.f.oran = Number(o.value);
     if (!S.konum) throw new Error('Önce konumun gerekli. Konum iznini aç ya da haritaya dokunarak yerini işaretle.');

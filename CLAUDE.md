@@ -65,8 +65,10 @@ Yardımcılar `private` şemasında (API'ye açık değil): `menzil_m`, `mesafe_
   - Ücretli plana ilk geçişte 1 ay ücretsiz deneme, işletme başına bir kez.
   - Henüz çalışmayanlar: haftalık rapor, düşük kod ücreti, haritada üst sıra, kampanya bildirimleri, Platin özellikleri.
 - İndirim oranı: müşteri kaydırma çubuğuyla %10–%60; işletme karşı teklifi açılır listeden %5–%60.
-- Kapsam seçenekleri: Yemek, İçecek, Tatlı, Yemek + içecek, İçecek + tatlı, Tüm menü. Alkol hiçbir teklife dahil değil.
-- Müşteri talep formu: kapsam simgeli kartlarla, kişi sayısı +/− ile, oran kaydırma çubuğuyla (%10–%60, 5'er) seçilir.
+- Kapsam: müşteri ve işletme Yemek / İçecek / Tatlı kartlarından bir ya da birkaçını seçer (veya Tüm menü).
+  Seçim tek bir ada çevrilip saklanır: Yemek, İçecek, Tatlı, Yemek + içecek, Yemek + tatlı, İçecek + tatlı, Tüm menü (üçü birden).
+  Alkol hiçbir teklife dahil değil.
+- Müşteri talep formu: kapsam kartları, kişi sayısı +/−, oran kaydırma çubuğu (%10–%60, 5'er), altta "Talebin" özeti.
 - Müşterinin aynı anda tek isteği olur: aktif kodu varken yeni talep açamaz, başka teklif seçemez.
 - Talep 15 dakika, kod 30 dakika açık kalır.
 - Kullanılmayan kod uyarı yazar; 7 gün içinde 2 uyarıda 24 saat talep açılamaz.
