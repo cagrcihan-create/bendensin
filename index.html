@@ -126,6 +126,34 @@ ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction
 .noktalar span[aria-current="true"]{background:var(--limon-koyu);width:18px;border-radius:4px}
 .reklam-kapak{height:210px;border-radius:24px;background:#111 center/cover no-repeat}
 .kucuk-gorsel{width:64px;height:64px;flex-shrink:0;border-radius:16px;background:var(--acik) center/cover no-repeat}
+.kapsam-izgara{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kapsam-kart{grid-column:span 2;position:relative;min-height:100px;padding:12px 6px;border:1.5px solid var(--cizgi);border-radius:20px;background:#FAFAF7;color:var(--murekkep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;line-height:1.15;text-align:center;transition:transform .12s ease,background-color .18s ease,border-color .18s ease}
+.kapsam-kart.iki{grid-column:span 3}
+.kapsam-kart.tam{grid-column:span 6;min-height:96px}
+.kapsam-kart svg{width:44px;height:40px}
+.kapsam-kart.iki svg{width:70px}
+.kapsam-kart .tik{position:absolute;top:8px;right:8px;width:24px;height:24px;display:none}
+.kapsam-kart[aria-pressed="true"]{background:var(--limon);border-color:var(--murekkep)}
+.kapsam-kart[aria-pressed="true"] .tik{display:block}
+.kapsam-kart:active{transform:scale(.97)}
+.sayac2{display:flex;align-items:center;height:60px;border:1.5px solid var(--cizgi);border-radius:999px;background:#FAFAF7;overflow:hidden}
+.sayac2 button{width:60px;height:60px;border:none;background:transparent;color:var(--murekkep);font-size:28px;font-weight:500;line-height:1}
+.sayac2 span{min-width:64px;height:32px;display:flex;align-items:center;justify-content:center;border-left:1.5px solid var(--cizgi);border-right:1.5px solid var(--cizgi);font-family:var(--baslik);font-weight:800;font-size:30px}
+.oran-alan{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:18px}
+.oran-deger{font-family:var(--baslik);font-weight:800;font-size:54px;line-height:1;min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums;display:inline-block}
+.oran-deger.zipla{animation:zipla .28s ease-out}
+@keyframes zipla{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.kaydirak-sinir{display:flex;justify-content:space-between;color:var(--soluk);font-size:15px;margin-top:4px}
+input.kaydirak{-webkit-appearance:none;appearance:none;width:100%;height:34px;padding:0;margin:0;border:none;background:transparent;--dolu:60%}
+input.kaydirak:focus{background:transparent}
+input.kaydirak:focus-visible{outline:3px solid var(--murekkep);outline-offset:6px;border-radius:8px}
+input.kaydirak::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(to right,var(--limon) 0,var(--limon) var(--dolu),#E3E5DE var(--dolu),#E3E5DE 100%)}
+input.kaydirak::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:var(--murekkep);border:5px solid var(--limon);box-shadow:0 0 0 5px rgba(210,242,60,.35);transition:transform .12s ease}
+input.kaydirak:active::-webkit-slider-thumb{transform:scale(1.12)}
+input.kaydirak::-moz-range-track{height:12px;border-radius:6px;background:#E3E5DE}
+input.kaydirak::-moz-range-progress{height:12px;border-radius:6px;background:var(--limon)}
+input.kaydirak::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--murekkep);border:5px solid var(--limon);box-shadow:0 0 0 5px rgba(210,242,60,.35)}
+@media (prefers-reduced-motion:reduce){.oran-deger.zipla{animation:none}.kapsam-kart,input.kaydirak::-webkit-slider-thumb{transition:none}}
 .yukleniyor{flex:1;display:flex;align-items:center;justify-content:center;color:var(--soluk)}
 .leaflet-container{font-family:var(--govde)}
 </style>
@@ -141,13 +169,13 @@ ol.adimlar{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction
 const SUPA_URL = 'https://oeapprlxcipkjbfoilcm.supabase.co';
 const SUPA_KEY = 'sb_publishable_ol7ux6gb9ajfh7ux-_G_Tg_p_LfsAC9';
 const KOD_UCRETI = 10;
-const SURUM = '2026-12-31-3'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
+const SURUM = '2027-01-02-1'; // Her yüklemede artır: açık uygulamalar yeni sürümü buna bakarak fark eder.
 const YARICAP = Infinity; // Şimdilik mesafe sınırı yok. Geri açmak için metre yaz (örn. 1500) ve veritabanındaki private.menzil_m() ile aynı yap.
 const SINIR_VAR = isFinite(YARICAP);
-const KAPSAMLAR = ['Yemek', 'İçecek', 'Tatlı', 'Yemek + içecek', 'Tüm menü'];
+const KAPSAMLAR = ['Yemek', 'İçecek', 'Tatlı', 'Yemek + içecek', 'İçecek + tatlı', 'Tüm menü'];
 const KAPSAM_KATEGORI = {
   'Yemek': ['Yemek'], 'İçecek': ['İçecek'], 'Tatlı': ['Tatlı'],
-  'Yemek + içecek': ['Yemek', 'İçecek'], 'Tüm menü': ['Yemek', 'İçecek', 'Tatlı']
+  'Yemek + içecek': ['Yemek', 'İçecek'], 'İçecek + tatlı': ['İçecek', 'Tatlı'], 'Tüm menü': ['Yemek', 'İçecek', 'Tatlı']
 };
 
 const db = window.supabase.createClient(SUPA_URL, SUPA_KEY);
@@ -185,6 +213,49 @@ const IKON = {
 const REKLAM_YARICAP = 25000; // müşterinin bölgesi: reklamlar bu mesafedeki kafelerden gelir (metre)
 const gorselAdres = (yol) => yol ? SUPA_URL + '/storage/v1/object/public/kampanya/' + yol.split('/').map(encodeURIComponent).join('/') : '';
 const cssAdres = (u) => "url('" + String(u).replace(/'/g, '%27') + "')";
+const KAPSAM_IKON = (() => {
+  const a = (g, vb) => '<svg aria-hidden="true" viewBox="' + (vb || '0 0 24 24') + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + g + '</svg>';
+  const catal = '<path d="M6 3v6a2 2 0 0 0 4 0V3M8 9v12"/><path d="M16.5 3C15 4.5 14 7 14 10.5h2.5V21"/>';
+  const fincan = (x) => '<g transform="translate(' + x + ' 0)"><path d="M4 10h11v3.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M15 11h1.5a2.5 2.5 0 0 1 0 5H15"/><path d="M7.5 3.5c-.8.8.8 1.7 0 2.5M10 3.5c-.8.8.8 1.7 0 2.5M12.5 3.5c-.8.8.8 1.7 0 2.5"/></g>';
+  const pasta = (x) => '<g transform="translate(' + x + ' 0)"><path d="M3.5 12.5 19 8v4.5"/><path d="M3.5 12.5H19V19H3.5z"/><path d="M3.5 15.5H19"/><circle cx="15.5" cy="5.5" r="1.6"/></g>';
+  const burger = '<path d="M2.5 11a6 4.5 0 0 1 12 0z"/><path d="M2.5 13.5h12"/><path d="M2.5 16h12v.5a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5z"/>';
+  const bardak = '<path d="M17 8.5h6.5l-1.2 12h-4.1z"/><path d="M20.5 8.5 21.6 4H24"/><path d="M17.3 12h5.9"/>';
+  return {
+    'Yemek': a(catal),
+    'İçecek': a(fincan(0)),
+    'Tatlı': a(pasta(0)),
+    'Yemek + içecek': a(burger + bardak, '0 0 26 24'),
+    'İçecek + tatlı': a(fincan(0) + pasta(18), '0 0 40 24'),
+    'Tüm menü': a('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')
+  };
+})();
+const TIK = '<svg class="tik" aria-hidden="true" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#111"/><path d="m8.5 14.5 3.5 3.5 7.5-8" fill="none" stroke="#D2F23C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function kapsamKartlari(secili) {
+  const sinif = { 'Yemek + içecek': 'iki', 'İçecek + tatlı': 'iki', 'Tüm menü': 'tam' };
+  return '<div class="kapsam-izgara" role="group" aria-label="İndirim neye uygulansın?">' + KAPSAMLAR.map((k) =>
+    '<button type="button" class="kapsam-kart ' + (sinif[k] || '') + '" data-a="sec" data-g="kapsam" data-v="' + esc(k) + '" aria-pressed="' + (k === secili) + '">' +
+      KAPSAM_IKON[k] + '<span>' + esc(k) + '</span>' + TIK + '</button>').join('') + '</div>';
+}
+const ORAN_EN_AZ = 10, ORAN_EN_COK = 60;
+function oranKaydirak(oran) {
+  const v = Math.max(ORAN_EN_AZ, Math.min(ORAN_EN_COK, Number(oran) || 20));
+  const dolu = ((v - ORAN_EN_AZ) / (ORAN_EN_COK - ORAN_EN_AZ)) * 100;
+  return '<div class="sutun" style="gap:10px"><label for="t-oran" style="font-size:20px;font-weight:700;font-family:var(--baslik)">İstediğin indirim</label>' +
+    '<div class="oran-alan"><div><input id="t-oran" class="kaydirak" type="range" min="' + ORAN_EN_AZ + '" max="' + ORAN_EN_COK + '" step="5" value="' + v + '" style="--dolu:' + dolu + '%" aria-valuetext="Yüzde ' + v + ' indirim">' +
+      '<div class="kaydirak-sinir" aria-hidden="true"><span>%' + ORAN_EN_AZ + '</span><span>%' + ORAN_EN_COK + '</span></div></div>' +
+      '<output id="oran-deger" class="oran-deger" for="t-oran" aria-live="polite">%' + v + '</output></div></div>';
+}
+function oranKaydirakGuncelle(el) {
+  const v = Number(el.value);
+  S.f.oran = v;
+  el.style.setProperty('--dolu', ((v - ORAN_EN_AZ) / (ORAN_EN_COK - ORAN_EN_AZ)) * 100 + '%');
+  el.setAttribute('aria-valuetext', 'Yüzde ' + v + ' indirim');
+  const d = $('#oran-deger');
+  if (d && d.textContent !== '%' + v) {
+    d.textContent = '%' + v;
+    d.classList.remove('zipla'); void d.offsetWidth; d.classList.add('zipla');
+  }
+}
 const ORANLAR = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 function oranSecici(id, etiket, secili, liste) {
   return '<div class="alan"><label for="' + id + '" style="font-size:15px;font-weight:600">' + etiket + '</label>' +
@@ -517,16 +588,16 @@ EKRAN.talep = {
         ? '<div class="kart sutun"><div class="sutun" style="gap:2px"><span style="font-weight:600">Açık bir talebin var</span>' +
           '<span class="soluk kucuk">' + esc(S.talep.kisi + ' kişi · ' + S.talep.kapsam + ' · %' + S.talep.oran) + '. Yeni talep açarsan bu kapanır.</span></div>' +
           '<button type="button" class="btn yesil dar" data-a="git" data-v="teklifler">Tekliflere dön</button></div>' : '') +
-      '<div class="sutun" style="gap:6px"><h1>Menüden ne kadar indirim istiyorsun?</h1><p id="konum-yazi" class="soluk">Konumun alınıyor…</p></div>' +
-      '<div class="sutun"><span style="font-size:15px;font-weight:600">İndirim neye uygulansın?</span>' +
-        '<div class="satir sar" style="gap:8px">' + chipler('kapsam', KAPSAMLAR, f.kapsam) + '</div>' +
+      '<div class="sutun" style="gap:6px"><h1 style="font-size:34px;font-weight:800">Menüden ne kadar indirim istiyorsun?</h1><p id="konum-yazi" class="soluk">Konumun alınıyor…</p></div>' +
+      '<div class="sutun" style="gap:12px"><span style="font-size:20px;font-weight:700;font-family:var(--baslik)">İndirim neye uygulansın?</span>' +
+        kapsamKartlari(f.kapsam) +
         '<span class="soluk kucuk">Alkollü içecekler dahil değildir.</span></div>' +
-      '<div class="satir arasi"><span style="font-size:15px;font-weight:600">Kaç kişisiniz?</span>' +
-        '<div class="sayac"><button type="button" data-a="kisi" data-v="-1" aria-label="Kişi sayısını azalt">−</button><span id="kisi-sayi">' + f.kisi + '</span>' +
+      '<div class="satir arasi"><span style="font-size:20px;font-weight:700;font-family:var(--baslik)">Kaç kişisiniz?</span>' +
+        '<div class="sayac2"><button type="button" data-a="kisi" data-v="-1" aria-label="Kişi sayısını azalt">−</button><span id="kisi-sayi" aria-live="polite">' + f.kisi + '</span>' +
         '<button type="button" data-a="kisi" data-v="1" aria-label="Kişi sayısını artır">+</button></div></div>' +
-      oranSecici('t-oran', 'İstediğin indirim', f.oran, ORANLAR.filter((v) => v >= 10)) +
-      '<div class="sutun" style="margin-top:auto"><button type="button" class="btn ana buyuk tam" data-a="talep-ac">Teklif iste</button>' +
-        '<p class="soluk kucuk" style="text-align:center">Talebin 15 dakika açık kalır. Çevrendeki kafeler teklif gönderir.</p></div>' +
+      oranKaydirak(f.oran) +
+      '<div class="sutun" style="margin-top:auto"><button type="button" class="btn ana buyuk tam" style="font-size:20px" data-a="talep-ac">Teklif iste <span aria-hidden="true" style="font-size:22px">→</span></button>' +
+        '<p class="soluk kucuk" style="text-align:center">Talebin 15 dakika açık kalır.</p></div>' +
       '</div>';
   },
   kur() {
@@ -1425,6 +1496,7 @@ document.addEventListener('click', (e) => {
   }
 })();
 
+document.addEventListener('input', (e) => { if (e.target.id === 't-oran' && e.target.type === 'range') oranKaydirakGuncelle(e.target); });
 document.addEventListener('change', (e) => {
   if (e.target.id === 't-oran') S.f.oran = Number(e.target.value);
   else if (e.target.id === 'k-oran' && S.karsi) S.karsi.oran = Number(e.target.value);
